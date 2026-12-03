@@ -1,0 +1,154 @@
+/* ───────── 기본 ───────── */
+:root {
+  --bg: #fafaf8;
+  --ink: #1a1a1a;
+  --soft: #9a9a96;
+  --rule: #e4e3df;
+  --line: 1.5px solid var(--ink);
+  --sans: "IBM Plex Sans KR", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+
+/* ───────── 상단 메뉴 바 ───────── */
+.top { position: sticky; top: 0; z-index: 30; background: var(--bg); }
+.bar {
+  display: flex; align-items: baseline;
+  padding: 0.2em 28px 0.26em;
+  border-bottom: var(--line);
+  font-size: clamp(22px, 3vw, 38px);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.bar-main { justify-content: space-between; }
+.bar-main .name { font-weight: 500; text-transform: uppercase; letter-spacing: -0.01em; white-space: nowrap; }
+.bar-main .links { display: flex; gap: 1.1em; }
+.bar-cats { gap: 0.9em; font-size: clamp(18px, 2.1vw, 26px); }
+
+.bar a { transition: color 0.15s; }
+.links a:not(.is-active), .bar-cats a:not(.is-active) { color: #b9b8b3; }
+.links a:not(.is-active):hover, .bar-cats a:not(.is-active):hover { color: var(--ink); }
+.links a.is-active::before, .bar-cats a.is-active::before { content: "↘"; font-size: 0.6em; margin-right: 0.15em; vertical-align: 0.25em; }
+
+/* ───────── 프로젝트 그리드 ───────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 72px 32px;
+  align-items: end;                 /* 한 줄의 사진들을 아래쪽에 맞춤 */
+  padding: 48px 28px 40px;
+}
+.card { display: block; animation: fade 0.5s ease both; }
+.card .img { overflow: hidden; background: #efeeea; aspect-ratio: 4 / 5; }   /* 썸네일 비율 통일 (넘치는 부분은 잘림) */
+.card img { width: 100%; height: 100%; object-fit: cover; transform: scale(var(--z, 1)); transition: transform 0.7s ease; }
+.card:hover img { transform: scale(calc(var(--z, 1) * 1.02)); }
+.card .cap {
+  display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: baseline;
+  margin-top: 12px;
+}
+.card .yr, .card .tags { font-family: var(--mono); font-size: 11px; color: var(--soft); }
+.card .t { font-size: 15px; letter-spacing: -0.01em; }
+.card .tags { grid-column: 1 / 3; margin-top: -2px; }
+.card:hover .t { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* ───────── 프로젝트 페이지 ───────── */
+.project { padding: 36px 28px 40px; animation: fade 0.4s ease both; }
+.project-info {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px;
+  max-width: 980px; margin: 0 auto 56px;
+}
+.project-info h1 { font-size: clamp(24px, 2.6vw, 32px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.2; }
+.project-info .desc { color: #555; margin-top: 12px; max-width: 380px; }
+.meta { list-style: none; font-family: var(--mono); font-size: 11px; border-top: 1px solid var(--ink); }
+.meta li { display: grid; grid-template-columns: 70px 1fr; padding: 5px 0; border-bottom: 1px solid var(--rule); }
+.meta li span:first-child { color: var(--soft); }
+
+.shots { display: flex; flex-direction: column; gap: 10vh; align-items: center; }
+.shots figure { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.shots img { max-height: 82vh; width: auto; object-fit: contain; }
+.shots figcaption { margin-top: 10px; font-family: var(--mono); font-size: 11px; color: var(--soft); }
+
+/* 행 레이아웃 (Adobe Portfolio 사진 그리드처럼) */
+.rows { display: flex; flex-direction: column; gap: 14px; max-width: 1180px; margin: 0 auto; }
+.row { display: flex; gap: 14px; }
+.row .cell { min-width: 0; }
+.row img { width: 100%; height: auto; display: block; object-fit: cover; background: #efeeea; }   /* 칸 비율에 맞춰 채움 (Adobe 그리드처럼) */
+.row .cell.crop { position: relative; overflow: hidden; background: #efeeea; }
+.row .cell.crop img.cropped { position: absolute; max-width: none; object-fit: fill; background: none; }
+.row.lone { justify-content: center; }
+.row.lone .cell { flex: 0 0 auto !important; width: min(560px, 100%); }
+.row.small { justify-content: center; }
+.row.small .cell { flex: 0 0 auto !important; width: min(220px, 40%); }
+/* 계절 사이 큰 여백, 크게 한 장인 사진은 위아래로 조금 더 숨 쉬게 */
+.season-gap { height: clamp(96px, 16vh, 200px); }
+.row.single, .row.lone { margin: 28px 0; }
+.season-gap + .row.single, .season-gap + .row.lone { margin-top: 0; }
+.row-title {
+  font-size: 15px; font-weight: 400; letter-spacing: -0.01em; text-align: center;
+  margin: 64px 0 18px;
+}
+
+.next {
+  display: flex; justify-content: space-between; align-items: baseline;
+  max-width: 980px; margin: 14vh auto 0;
+  padding-top: 12px; border-top: var(--line);
+}
+.next span { font-family: var(--mono); font-size: 11px; color: var(--soft); }
+.next a { font-size: clamp(20px, 2.2vw, 28px); letter-spacing: -0.02em; }
+.next a:hover { color: var(--soft); }
+
+/* ───────── About / Contact ───────── */
+.page { padding: 36px 28px 40px; max-width: 980px; margin: 0 auto; animation: fade 0.4s ease both; }
+.page .lead { font-size: clamp(19px, 2vw, 24px); line-height: 1.5; letter-spacing: -0.01em; margin-bottom: 32px; max-width: 640px; }
+.page p { max-width: 520px; margin-bottom: 12px; color: #444; }
+.page h2 { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--soft); margin: 48px 0 10px; }
+.page .portrait { width: min(320px, 60%); margin-bottom: 36px; }
+.page .meta { max-width: 520px; font-family: var(--sans); font-size: 13px; }
+.page .meta li { grid-template-columns: 120px 1fr; padding: 8px 0; }
+.page .meta a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+.page .meta a:hover { text-decoration-color: var(--ink); }
+.client-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); max-width: 640px; gap: 0 24px; border-top: 1px solid var(--ink); }
+.client-grid li { padding: 6px 0; border-bottom: 1px solid var(--rule); }
+
+/* ───────── 푸터 ───────── */
+.foot {
+  display: flex; justify-content: space-between; gap: 16px;
+  margin-top: 60px; padding: 14px 28px 20px;
+  border-top: var(--line);
+  font-family: var(--mono); font-size: 11px; color: var(--soft);
+}
+.foot a:hover { color: var(--ink); }
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ───────── 반응형 ───────── */
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 24px; }
+}
+@media (max-width: 560px) {
+  .bar { padding-left: 16px; padding-right: 16px; font-size: 19px; }
+  .bar-main .links { gap: 0.6em; }
+  .bar-main .name { font-size: 16px; }
+  .bar-cats { font-size: 15px; gap: 0.8em; }
+  .grid { grid-template-columns: 1fr; gap: 44px; padding: 28px 16px; }
+  .project, .page { padding: 24px 16px 40px; }
+  .project-info { grid-template-columns: 1fr; gap: 20px; }
+  .shots { gap: 28px; }
+  .rows, .row { gap: 8px; }
+  .season-gap { height: 72px; }
+  .row.single, .row.lone { margin: 14px 0; }
+  .shots img { max-height: none; width: 100%; }
+  .next { margin-top: 56px; }
+  .foot { flex-direction: column; padding: 14px 16px 20px; }
+}
